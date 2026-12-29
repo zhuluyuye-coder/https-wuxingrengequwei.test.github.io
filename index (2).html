@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>五行人格 · 趣味测试</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☯️</text></svg>">
+<style>
+  :root{
+    --bg:#eee7d8; --ink:#1c1916; --paper:#f8f4e8; --line:#cabf9f;
+    --accent:#8a1f1f; --accent2:#1c1916; --muted:#756c5a;
+    --seal:#a8321f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141210; --ink:#e8e1d2; --paper:#1c1915; --line:#3a352c;
+      --accent:#d98b5f; --accent2:#e8e1d2; --muted:#978d78; --seal:#d9674f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141210; --ink:#e8e1d2; --paper:#1c1915; --line:#3a352c;
+    --accent:#d98b5f; --accent2:#e8e1d2; --muted:#978d78; --seal:#d9674f;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  body{
+    margin:0; min-height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:
+      radial-gradient(ellipse 50% 30% at 8% 6%, rgba(20,18,15,0.16), transparent 70%),
+      radial-gradient(ellipse 40% 55% at 95% 18%, rgba(20,18,15,0.10), transparent 70%),
+      radial-gradient(ellipse 60% 35% at 85% 92%, rgba(20,18,15,0.14), transparent 70%),
+      radial-gradient(ellipse 35% 25% at 20% 85%, rgba(168,50,31,0.06), transparent 70%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:28px 20px 60px; position:relative;}
+  .mountains{
+    position:absolute; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:700px;
+    opacity:.14; pointer-events:none; z-index:0;
+  }
+  .brand{text-align:center; margin-bottom:10px; position:relative; z-index:1;}
+  .brand .glyph{font-family:"Ma Shan Zheng", "STKaiti", "Kaiti SC", "KaiTi", serif; font-size:17px; color:var(--muted); letter-spacing:4px;}
+  h1{font-size:30px; font-weight:900; margin:8px 0 0; letter-spacing:3px;}
+  .brush{display:block; width:140px; height:18px; margin:4px auto 10px;}
+  .sub{color:var(--muted); font-size:14px; line-height:1.7; position:relative; z-index:1;}
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:2px;
+    padding:26px 22px; position:relative; z-index:1;
+    box-shadow:0 18px 40px -24px rgba(0,0,0,0.35), 0 1px 0 var(--line);
+  }
+  .card::before{
+    content:""; position:absolute; inset:8px; border:1px solid var(--line); pointer-events:none; opacity:.55;
+  }
+  .btn{
+    display:block; width:100%; text-align:center; padding:14px; margin-top:16px;
+    background:var(--accent2); color:var(--bg); border:none; border-radius:1px;
+    font-family:inherit; font-size:16px; letter-spacing:3px; cursor:pointer;
+    clip-path: polygon(0% 6%, 2% 0%, 98% 2%, 100% 92%, 97% 100%, 1% 98%);
+  }
+  .btn:active{opacity:.85;}
+  .btn.outline{background:transparent; color:var(--ink); border:1px solid var(--line); clip-path:none;}
+  .progress{height:3px; background:var(--line); border-radius:2px; margin-bottom:20px; overflow:hidden;}
+  .progress i{display:block; height:100%; background:var(--accent); transition:width .3s;}
+  .qnum{color:var(--muted); font-size:13px; letter-spacing:2px; margin-bottom:10px;}
+  .qtext{font-size:19px; line-height:1.6; margin-bottom:18px;}
+  .opt{
+    display:block; width:100%; text-align:left; padding:13px 16px; margin-bottom:10px;
+    background:transparent; border:1px solid var(--line); border-radius:3px; color:var(--ink);
+    font-family:inherit; font-size:15px; line-height:1.5; cursor:pointer;
+  }
+  .opt:active{background:rgba(138,31,31,0.08); border-color:var(--accent);}
+  .result-head{text-align:center; margin-bottom:18px;}
+  .result-elem{font-size:15px; letter-spacing:6px; color:var(--muted);}
+  .result-title{font-size:30px; font-weight:900; margin:8px 0; letter-spacing:2px;}
+  .swatch{
+    width:70px; height:70px; margin:12px auto 14px; border:1px solid var(--line);
+    border-radius:44% 56% 58% 42% / 48% 44% 56% 52%;
+    filter: blur(.2px);
+  }
+  .block{margin-bottom:16px;}
+  .block h3{font-size:14px; letter-spacing:3px; color:var(--muted); margin:0 0 6px; font-weight:600;}
+  .block p{margin:0; line-height:1.8; font-size:15px;}
+  .quote{
+    margin-top:20px; padding-top:18px; border-top:1px dashed var(--line);
+    font-family:"Ma Shan Zheng", "STKaiti", "Kaiti SC", "KaiTi", serif; font-size:20px; text-align:center; line-height:1.9; color:var(--accent);
+  }
+  .lock{
+    background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:24px 20px; text-align:center;
+  }
+  .seal{
+    width:46px; height:46px; border:2px solid var(--seal); color:var(--seal); border-radius:3px;
+    display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:13px; letter-spacing:1px;
+    font-family:"Ma Shan Zheng", "STKaiti", "Kaiti SC", "KaiTi", serif; transform:rotate(-4deg);
+    box-shadow:0 0 0 1px var(--seal) inset, 1px 1px 3px rgba(168,50,31,.25);
+    background: radial-gradient(circle at 35% 30%, rgba(168,50,31,0.08), transparent 70%);
+  }
+  .lock p{color:var(--muted); font-size:14px; line-height:1.8; margin:0 0 16px;}
+  input.code{
+    width:100%; padding:13px; text-align:center; letter-spacing:4px; font-size:16px;
+    border:1px solid var(--line); border-radius:3px; background:transparent; color:var(--ink);
+    font-family:inherit; margin-bottom:12px;
+  }
+  .msg{font-size:13px; min-height:18px; margin-bottom:4px;}
+  .msg.err{color:var(--accent);}
+  .msg.ok{color:var(--accent2);}
+  .hidden{display:none;}
+  .foot{text-align:center; margin-top:18px; color:var(--muted); font-size:12px; letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="mountains" viewBox="0 0 700 160" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,140 Q60,70 120,110 Q160,60 210,100 Q260,40 320,95 Q380,55 430,105 Q490,65 560,108 Q630,75 700,115 L700,160 L0,160 Z" fill="currentColor" style="color:var(--ink)"/>
+    <path d="M0,150 Q90,100 180,135 Q250,95 340,130 Q420,90 520,132 Q600,105 700,138 L700,160 L0,160 Z" fill="currentColor" style="color:var(--ink); opacity:.6"/>
+  </svg>
+
+  <div class="brand">
+    <div class="glyph">金 · 木 · 水 · 火 · 土</div>
+    <h1>五行人格</h1>
+    <svg class="brush" viewBox="0 0 140 18" aria-hidden="true">
+      <path d="M4,10 C30,2 60,16 70,8 C85,0 110,14 136,6" fill="none" stroke="var(--seal)" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+    </svg>
+    <div class="sub">二十问，测出你身上最旺的那两行<br>一行为底色，一行为调性</div>
+  </div>
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="card">
+    <div class="block"><p>二十道场景题，回答你在日常中的真实反应，便可照见你身上最旺的两行五行气质——主行是底色，藏着你的天赋与困局；副行是调性，为底色添一笔不一样的墨。</p></div>
+    <div class="block"><p style="color:var(--muted); font-size:13px;">二十题做完直接给完整解读，不限次数，想重测随时再来。</p></div>
+    <button class="btn" onclick="startQuiz()">开 卷</button>
+    <button class="btn outline hidden" id="last-report-btn" onclick="showLastReport()">查看上次结果</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="card hidden">
+    <div class="progress"><i id="progress-bar" style="width:0%"></i></div>
+    <div class="qnum" id="qnum"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="options"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="card hidden">
+    <div class="result-head">
+      <div class="result-elem" id="r-elem"></div>
+      <div class="swatch" id="r-swatch"></div>
+      <div class="result-title" id="r-title"></div>
+    </div>
+    <div class="block"><h3>天赋</h3><p id="r-gift"></p></div>
+    <div class="block"><h3>短板</h3><p id="r-flaw"></p></div>
+    <div class="block"><h3>辅行调性</h3><p id="r-mod"></p></div>
+    <div id="r-more"></div>
+    <div class="quote" id="r-quote"></div>
+    <button class="btn" onclick="copyReport()">复制文字版报告</button>
+    <div class="msg" id="copy-msg" role="status" style="text-align:center; margin-top:8px;"></div>
+    <textarea id="copy-box" class="hidden" readonly rows="10" style="width:100%; font-family:inherit; font-size:14px; background:transparent; color:var(--ink); border:1px solid var(--line); position:relative;"></textarea>
+    <button class="btn outline" style="margin-top:22px;" onclick="resetAll()">重新测一次</button>
+  </div>
+
+  <div class="block" style="margin-top:22px; font-size:12px; line-height:1.8; color:var(--muted); position:relative;">
+    <strong>隐私声明</strong>：你的答案和结果只在本机处理，不上传、不收集。仅在本机浏览器里暂存上次的结果，清除浏览器数据即可删除。点击复制时，报告只进入你的剪贴板。</div>
+
+  <div class="foot">五行人格 · 仅供一乐，不作决断依据</div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {t:"深夜emo的时候，你最容易做的是", o:[
+    {e:'金',l:'列一张清单，把心情也分类整理'},
+    {e:'木',l:'翻出很久以前的计划，想重新开始点什么'},
+    {e:'水',l:'一个人安静地想很多，谁也不说'},
+    {e:'火',l:'找人聊到很晚，把话全说出来'},
+    {e:'土',l:'窝着不动，等情绪自己过去'}]},
+  {t:"朋友突然向你求助，你的第一反应是", o:[
+    {e:'金',l:'先判断问题到底出在哪'},
+    {e:'木',l:'立刻想办法，哪怕方案不成熟'},
+    {e:'水',l:'先听完，再慢慢给建议'},
+    {e:'火',l:'马上行动，陪他一起处理'},
+    {e:'土',l:'先稳住他的情绪，再谈别的'}]},
+  {t:"一个新项目摆在你面前，你最先关心的是", o:[
+    {e:'金',l:'规则和标准是什么'},
+    {e:'木',l:'它能长成什么样子'},
+    {e:'水',l:'背后的逻辑和可能性'},
+    {e:'火',l:'什么时候能看到结果'},
+    {e:'土',l:'团队能不能扛住压力'}]},
+  {t:"被人误解时，你通常", o:[
+    {e:'金',l:'就事论事，摆事实讲清楚'},
+    {e:'木',l:'找别的方式证明自己'},
+    {e:'水',l:'懒得解释，时间会说明'},
+    {e:'火',l:'当场说开，不留隔夜仇'},
+    {e:'土',l:'忍一忍，觉得没必要计较'}]},
+  {t:"你理想中的周末是", o:[
+    {e:'金',l:'把房间和事情都收拾得井井有条'},
+    {e:'木',l:'去一个没去过的地方走走'},
+    {e:'水',l:'一个人看书、发呆、不说话'},
+    {e:'火',l:'约一群人出来热闹一下'},
+    {e:'土',l:'在家做饭，陪家人待着'}]},
+  {t:"面对冲突，你更倾向于", o:[
+    {e:'金',l:'讲道理，分清对错'},
+    {e:'木',l:'找新的角度化解它'},
+    {e:'水',l:'先退一步，避免正面碰撞'},
+    {e:'火',l:'直接说开，越快越好'},
+    {e:'土',l:'尽量都照顾到，不让任何一方难堪'}]},
+  {t:"别人形容你最多的一个词是", o:[
+    {e:'金',l:'靠谱'},
+    {e:'木',l:'有想法'},
+    {e:'水',l:'神秘'},
+    {e:'火',l:'有感染力'},
+    {e:'土',l:'让人安心'}]},
+  {t:"如果一件事持续没有进展，你会", o:[
+    {e:'金',l:'重新制定更严格的计划'},
+    {e:'木',l:'换一条路径再试一次'},
+    {e:'水',l:'先放一放，等灵感回来'},
+    {e:'火',l:'逼自己立刻做出改变'},
+    {e:'土',l:'接受它本来的节奏，慢慢来'}]},
+  {t:"谈钱这件事，你的态度是", o:[
+    {e:'金',l:'算得很清楚，账目从不含糊'},
+    {e:'木',l:'舍得为想法和成长花钱'},
+    {e:'水',l:'不太在意，够用就好'},
+    {e:'火',l:'想花就花，开心最重要'},
+    {e:'土',l:'留着应急，先保证安稳'}]},
+  {t:"在感情里，你最在意的是", o:[
+    {e:'金',l:'对方说话算不算数'},
+    {e:'木',l:'两个人能不能一起成长'},
+    {e:'水',l:'灵魂上合不合拍'},
+    {e:'火',l:'在一起开不开心、有没有激情'},
+    {e:'土',l:'对方靠不靠得住、稳不稳定'}]},
+  {t:"开会的时候，你通常扮演", o:[
+    {e:'金',l:'挑漏洞、把关风险的人'},
+    {e:'木',l:'提新想法的人'},
+    {e:'水',l:'安静听、最后一针见血的人'},
+    {e:'火',l:'带节奏、炒热气氛的人'},
+    {e:'土',l:'协调各方、让会议顺利推进的人'}]},
+  {t:"收到批评和意见时，你的本能反应是", o:[
+    {e:'金',l:'冷静分析对方说得对不对'},
+    {e:'木',l:'立刻想怎么改进'},
+    {e:'水',l:'先消化情绪，过会儿再想'},
+    {e:'火',l:'当下会有点激动，但很快翻篇'},
+    {e:'土',l:'默默记下来，尽量不让对方难做'}]},
+  {t:"你做一件事最大的动力是", o:[
+    {e:'金',l:'把它做对、做到位'},
+    {e:'木',l:'看到新的可能性'},
+    {e:'水',l:'弄懂它背后的道理'},
+    {e:'火',l:'过程本身带来的兴奋感'},
+    {e:'土',l:'能让身边人也受益'}]},
+  {t:"手机里，你更舍不得删的是", o:[
+    {e:'金',l:'整理好的清单和文件'},
+    {e:'木',l:'还没实现的灵感和笔记'},
+    {e:'水',l:'别人可能没注意到的小细节截图'},
+    {e:'火',l:'和朋友的热闹聊天记录'},
+    {e:'土',l:'家人朋友的合照'}]},
+  {t:"计划被临时打乱，你会", o:[
+    {e:'金',l:'立刻重新制定新计划'},
+    {e:'木',l:'顺势而为，说不定有更好的路'},
+    {e:'水',l:'先冷静下来，观察情况再动'},
+    {e:'火',l:'随机应变，边走边调整'},
+    {e:'土',l:'尽量稳住，不让别人受影响'}]},
+  {t:"你最害怕被说的一句话是", o:[
+    {e:'金',l:'你这样不公平'},
+    {e:'木',l:'你这个想法太不现实了'},
+    {e:'水',l:'你是不是在躲着大家'},
+    {e:'火',l:'你三分钟热度'},
+    {e:'土',l:'你太委屈自己了'}]},
+  {t:"学一样新东西，你习惯", o:[
+    {e:'金',l:'先弄懂规则和框架'},
+    {e:'木',l:'直接上手试错'},
+    {e:'水',l:'先想明白原理再动手'},
+    {e:'火',l:'靠兴奋劲儿猛学一阵'},
+    {e:'土',l:'按自己的节奏慢慢来'}]},
+  {t:"朋友圈/小红书发什么，你最有欲望", o:[
+    {e:'金',l:'干货和清单类内容'},
+    {e:'木',l:'新尝试、新想法'},
+    {e:'水',l:'很少发，发也是心情碎片'},
+    {e:'火',l:'热闹的合照和瞬间'},
+    {e:'土',l:'和家人朋友在一起的日常'}]},
+  {t:"你理解的\"成功\"更接近", o:[
+    {e:'金',l:'说到做到，问心无愧'},
+    {e:'木',l:'不断突破原来的自己'},
+    {e:'水',l:'活得通透，想明白了'},
+    {e:'火',l:'痛快地活过、燃烧过'},
+    {e:'土',l:'身边人都过得安稳'}]},
+  {t:"如果突然有一整年自由时间，你会", o:[
+    {e:'金',l:'系统学一门技能，考个证'},
+    {e:'木',l:'去做一件一直想做但没做的事'},
+    {e:'水',l:'找个地方独处，想清楚一些事'},
+    {e:'火',l:'到处走，见很多人很多景'},
+    {e:'土',l:'多陪陪家人，把生活过慢一点'}]},
+  {t:"你最容易因为什么事内耗", o:[
+    {e:'金',l:'自己或别人没做到该有的标准'},
+    {e:'木',l:'想法太多却迟迟没行动'},
+    {e:'水',l:'反复回想一件已经过去的事'},
+    {e:'火',l:'热情用尽后的空虚感'},
+    {e:'土',l:'为了别人委屈了自己'}]}
+];
+
+const ELEMENTS = {
+  '金':{color:'#cbb17a', solo:'白金裁决者',
+    gift:'你有清晰的判断力和原则感，善于在混乱中划出秩序，是别人信赖的"最终把关人"。',
+    flaw:'对标准的执着有时会变成对自己和他人的苛刻，学会在规则之外留一点余地。',
+    quote:'利剑藏锋，不是不锋利，是知道何时出鞘。'},
+  '木':{color:'#5c7a52', solo:'深林生长者',
+    gift:'你天生带着生长的冲劲，总能在平淡里看见新的可能，是团队里的创意源头。',
+    flaw:'想法太多容易让人难以落地，试着在开始前，先选定一条真正值得走的路。',
+    quote:'树不急于成林，根扎得深，自会枝繁叶茂。'},
+  '水':{color:'#3b5166', solo:'静水流深者',
+    gift:'你有极强的共情力和洞察力，常常不用问就懂别人没说出口的话。',
+    flaw:'情绪习惯往内走，长期的内耗会悄悄掏空自己，记得偶尔也要被人看见。',
+    quote:'水无常形，却从不丢失自己要去的方向。'},
+  '火':{color:'#a8432f', solo:'烈焰昭明者',
+    gift:'你的热情是会传染的，总能点燃一个房间的气氛，是天生的感染者和行动派。',
+    flaw:'燃烧得快，也容易熄灭得快，学会把火势留一点，给自己留一点。',
+    quote:'火不怕烧尽自己，只怕从未真正燃烧过。'},
+  '土':{color:'#8a6a3f', solo:'厚德载物者',
+    gift:'你是所有人默认的依靠，稳定、包容，总能在风雨里给别人一块落脚的地方。',
+    flaw:'太习惯照顾别人的情绪，久而久之容易忘记自己也需要被照顾。',
+    quote:'地不言厚，万物自知归处。'}
+};
+
+// 辅行：第二高分属性如何给主属性调色
+const MODIFIERS = {
+  '金':'你的内在还带着金的分寸感，哪怕再感性，也懂得替自己和别人守住一条底线。',
+  '木':'你的内在还带着木的生长欲，再稳的局面里，也忍不住想找一条新的出路。',
+  '水':'你的内在还带着水的深潜力，表面再外露，心底总留一块只给自己的角落。',
+  '火':'你的内在还带着火的热度，哪怕平时克制，认真起来那股劲儿藏不住。',
+  '土':'你的内在还带着土的厚度，再锋利的判断里，也总留一份对人的体谅。'
+};
+
+const MORE = {
+ "金": [
+  [
+   "做事与事业",
+   "你适合有明确标准、讲究质量的事情，比如审核、规划、分析、把控流程。别人觉得琐碎的细节，在你这里是品质。需要留意的是，不是每件事都值得做到满分，先分清哪些必须严谨，哪些完成就好。"
+  ],
+  [
+   "关系相处",
+   "你表达在乎的方式是说到做到。你不太说漂亮话，却会记得答应过的事。亲近的人有时更需要你先接住情绪，再讨论对错；一句“我知道你难受”，往往比一份解决方案更有用。"
+  ],
+  [
+   "内耗时试试",
+   "当你反复纠结“本不该这样”，把事情分成两栏：我能改的、我改不了的。只处理第一栏，第二栏允许它不完美地存在。"
+  ]
+ ],
+ "木": [
+  [
+   "做事与事业",
+   "你适合从零开始、需要想象力和不断试错的事情，比如策划、创作、开拓新方向。你在起步阶段最有光彩，到了重复打磨的阶段容易失去兴趣。给自己设几个看得见的小节点，能帮你走完全程。"
+  ],
+  [
+   "关系相处",
+   "你看重共同成长，喜欢能聊想法、一起尝试新东西的人。对方暂时想停下来，并不代表不上进。给彼此不同的节奏留一点空间，关系会更长久。"
+  ],
+  [
+   "内耗时试试",
+   "想得太多却迈不出步子时，只挑一个念头，做一件十分钟内能完成的小事。先动起来，方向常常是走出来的。"
+  ]
+ ],
+ "水": [
+  [
+   "做事与事业",
+   "你适合需要深度思考和理解人心的事情，比如研究、写作、咨询、观察分析。你的长处是看见表面之下的东西。别让好的见解只停在心里，早一点说出来、写下来，它才能被别人看见。"
+  ],
+  [
+   "关系相处",
+   "你很会体察别人，却不常让别人体察你。你期待被不言自明地理解，可多数人做不到。试着直接说一句“我现在需要你陪一下”，这不是麻烦别人。"
+  ],
+  [
+   "内耗时试试",
+   "当一件旧事反复回放，把它原样写在纸上，再写下“现在的我可以做什么”。如果答案是没有，就合上本子，起身换个地方走一走。"
+  ]
+ ],
+ "火": [
+  [
+   "做事与事业",
+   "你适合节奏快、能和人打交道、很快看到反馈的事情，比如组织活动、表达传播、带动团队。开场是你的强项，收尾需要帮手，找一个细心稳当的搭档会省力很多。"
+  ],
+  [
+   "关系相处",
+   "你的喜欢明亮又直接，和你在一起很少无聊。情绪上头时说的话，分量常比你以为的重。先停几秒再开口，热情会更让人安心。"
+  ],
+  [
+   "内耗时试试",
+   "热闹过后忽然空落落时，不必马上找下一场刺激。好好睡一觉、吃一顿饭，让自己安静地回一回神。"
+  ]
+ ],
+ "土": [
+  [
+   "做事与事业",
+   "你适合需要耐心、信任和长期积累的事情，比如协调、服务、教育、运营维护。你的价值常在“没出乱子”里，不容易被看见。记得把自己做过的事说清楚，这不算邀功。"
+  ],
+  [
+   "关系相处",
+   "你用陪伴和实际行动表达在乎。你总说“都可以”，别人就真的以为都可以。偶尔说出自己的偏好和不愿意，关系并不会因此变坏。"
+  ],
+  [
+   "内耗时试试",
+   "当你又在为别人委屈自己，先问一句：如果我不做，最坏会怎样？很多责任可以分担，或者本来就不必由你来扛。"
+  ]
+ ]
+};
+
+// 主、辅两行的相生相克关系
+function relationText(a,b){
+  const sheng={'木':'火','火':'土','土':'金','金':'水','水':'木'};
+  if(sheng[a]===b) return '主行'+a+'生辅行'+b+'：你的底色会自然流向辅行的特质。做得顺手时很舒展，也要留意别一味付出、耗空自己。';
+  if(sheng[b]===a) return '辅行'+b+'生主行'+a+'：辅行在暗中给你补给。疲惫的时候，不妨从辅行擅长的方式里找回力气。';
+  const ke={'木':'土','土':'水','水':'火','火':'金','金':'木'};
+  if(ke[a]===b) return '主行'+a+'克辅行'+b+'：你常用主行的习惯压住另一面。偶尔让'+b+'的那一面做主，会有新的余地。';
+  return '辅行'+b+'克主行'+a+'：两股劲儿时常拉扯，让你犹豫，也让你不走极端。拉扯时先分清此刻更需要哪一种。';
+}
+
+// 主+副 组合称号（20 种组合）
+const COMBO = {
+  '金':{'木':'开山引径者', '水':'沉潭执律者', '火':'烈金初铸者', '土':'磐石守则者'},
+  '木':{'金':'立规拓荒者', '水':'幽林观潮者', '火':'燎原新生者', '土':'深根抱朴者'},
+  '水':{'金':'寒潭断金者', '木':'潭底生春者', '火':'暗涌藏焰者', '土':'伏流载物者'},
+  '火':{'金':'烈焰铸律者', '木':'薪火燎原者', '水':'焰心藏潮者', '土':'炉火归土者'},
+  '土':{'金':'厚土执衡者', '木':'沃土育新者', '水':'厚土纳川者', '火':'暖土向阳者'}
+};
+
+let answers = [];
+let current = 0;
+let finalElement = null;
+let secondElement = null;
+
+function show(id){
+  ['screen-intro','screen-quiz','screen-result'].forEach(s=>{
+    const el = document.getElementById(s);
+    if(el) el.classList.toggle('hidden', s!==id);
+  });
+}
+
+function startQuiz(){
+  answers = []; current = 0;
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  document.getElementById('progress-bar').style.width = (current/QUESTIONS.length*100)+'%';
+  document.getElementById('qnum').textContent = '第 ' + (current+1) + ' 问 / 共 ' + QUESTIONS.length + ' 问';
+  document.getElementById('qtext').textContent = q.t;
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+  q.o.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt.l;
+    b.onclick = ()=>{ answers.push(opt.e); next(); };
+    box.appendChild(b);
+  });
+}
+
+function next(){
+  current++;
+  if(current >= QUESTIONS.length){
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz(){
+  const tally = {'金':0,'木':0,'水':0,'火':0,'土':0};
+  answers.forEach(e=>tally[e]++);
+  const order = ['金','木','水','火','土'];
+  const ranked = order.slice().sort((a,b)=> tally[b]-tally[a] || order.indexOf(a)-order.indexOf(b));
+  finalElement = ranked[0];
+  secondElement = ranked[1];
+  renderResult();
+  saveLastReport('free');
+  updateLastReportBtn();
+}
+
+// ---- 本机保存上次结果（不联网、不校验任何码）----
+const LAST_REPORT_KEY = 'wuxing-last-report';
+
+function saveLastReport(tag){
+  try{
+    localStorage.setItem(LAST_REPORT_KEY, JSON.stringify({
+      t: Date.now(), tag: tag, elem: finalElement, second: secondElement, text: reportText()
+    }));
+  }catch(e){}
+}
+
+function lastReport(){
+  try{ return JSON.parse(localStorage.getItem(LAST_REPORT_KEY) || 'null'); }catch(e){ return null; }
+}
+
+function updateLastReportBtn(){
+  const b = document.getElementById('last-report-btn');
+  if(b) b.classList.toggle('hidden', !lastReport());
+}
+
+function showLastReport(){
+  const d = lastReport();
+  if(!d) return;
+  finalElement = d.elem; secondElement = d.second;
+  renderResult();
+  const msg = document.getElementById('copy-msg');
+  if(msg) msg.textContent = '这是上次测完保存的结果';
+}
+
+updateLastReportBtn();
+
+function reportText(){
+  const get = id => document.getElementById(id).textContent;
+  const lines = ['【五行人格】'+get('r-title'), get('r-elem'), ''];
+  document.querySelectorAll('#screen-result .block').forEach(b=>{
+    lines.push('◆ '+b.querySelector('h3').textContent, b.querySelector('p').textContent, '');
+  });
+  lines.push(get('r-quote'), '', '仅供一乐，不作决断依据');
+  return lines.join('\n');
+}
+
+async function copyReport(){
+  const msg = document.getElementById('copy-msg');
+  const box = document.getElementById('copy-box');
+  const text = reportText();
+  try{
+    await navigator.clipboard.writeText(text);
+    msg.textContent = '已复制';
+    return;
+  }catch(e){}
+  box.value = text; box.classList.remove('hidden'); box.focus(); box.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  msg.textContent = ok ? '已复制' : '无法自动复制，请长按下方文字手动复制';
+}
+
+function renderResult(){
+  const base = ELEMENTS[finalElement];
+  const comboTitle = COMBO[finalElement][secondElement];
+  document.getElementById('r-elem').textContent = '主 ' + finalElement + ' · 辅 ' + secondElement;
+  document.getElementById('r-swatch').style.background =
+    'linear-gradient(135deg, ' + base.color + ' 55%, ' + ELEMENTS[secondElement].color + ')';
+  document.getElementById('r-title').textContent = comboTitle;
+  document.getElementById('r-gift').textContent = base.gift;
+  document.getElementById('r-flaw').textContent = base.flaw;
+  document.getElementById('r-mod').textContent = MODIFIERS[secondElement];
+  document.getElementById('r-quote').textContent = base.quote;
+  const box = document.getElementById('r-more');
+  box.innerHTML = '';
+  MORE[finalElement].concat([['主辅之间', relationText(finalElement, secondElement)]]).forEach(([h,p])=>{
+    const d = document.createElement('div'); d.className = 'block';
+    const t = document.createElement('h3'); t.textContent = h;
+    const c = document.createElement('p'); c.textContent = p;
+    d.append(t,c); box.appendChild(d);
+  });
+  document.getElementById('copy-msg').textContent = '';
+  document.getElementById('copy-box').classList.add('hidden');
+  show('screen-result');
+}
+
+function resetAll(){
+  answers = []; current = 0; finalElement = null; secondElement = null;
+  const ci = document.getElementById('code-input'); if(ci) ci.value = '';
+  const cm = document.getElementById('code-msg'); if(cm) cm.textContent = '';
+  show('screen-intro');
+}
+
+</script>
+</body>
+</html>
